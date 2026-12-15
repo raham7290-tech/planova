@@ -18,12 +18,18 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
       - name: Install Capacitor dependencies
         run: npm install
 
       - name: Initialize and add Android platform
         run: |
-          npx cap init "پلنوا" "com.planova.app" --web-dir=www
+          npx cap init "Planova" "com.planova.app" --web-dir=www
           npx cap add android
           npx cap sync android
 
