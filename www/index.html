@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>پلنوا — برنامه‌ریز هفتگی و یادآور</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-light: #eef2ff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --radius: 16px;
+      --shadow: 0 4px 18px rgba(17, 24, 39, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Vazirmatn", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 48px;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--primary), #6366f1);
+      color: #fff;
+      padding: 20px 18px 24px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 8px 24px rgba(79, 70, 229, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.2);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 800;
+      backdrop-filter: blur(6px);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      opacity: 0.9;
+    }
+
+    .notif-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .notif-btn.active {
+      background: #10b981;
+      border-color: #10b981;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 16px auto 0;
+      padding: 0 14px;
+    }
+
+    .days-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .days-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .day-chip {
+      flex: 0 0 auto;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .day-chip .badge {
+      background: #e5e7eb;
+      color: var(--text);
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 99px;
+    }
+
+    .day-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+
+    .day-chip.active .badge {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-top: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(229, 231, 235, 0.7);
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 15.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 125px;
+      gap: 10px;
+    }
+
+    .form-grid .full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="time"],
+    select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 14px;
+      font-family: inherit;
+      background: #fafafa;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 6px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 13px;
+      border-radius: 14px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+    }
+
+    .task-item.done {
+      opacity: 0.65;
+      background: var(--success-bg);
+      border-color: #a7f3d0;
+    }
+
+    .task-main {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-check {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-texts {
+      min-width: 0;
+    }
+
+    .task-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .task-item.done .task-title {
+      text-decoration: line-through;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 11.5px;
+    }
+
+    .pill {
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 600;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .pill.alarm {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .btn-del {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: none;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 12px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .helper-note {
+      font-size: 12px;
+      color: var(--muted);
+      background: #f8fafc;
+      border-right: 3px solid var(--primary);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 12px;
+    }
+
+    .alarm-banner {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .alarm-banner.show {
+      display: flex;
+    }
+
+    .alarm-box {
+      background: #fff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 22px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .alarm-box h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      color: var(--primary-dark);
+    }
+
+    .alarm-box p {
+      margin: 0 0 18px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">پ</div>
+        <div>
+          <h1>پلنوا</h1>
+          <p>برنامه‌ریز هفتگی و یادآور آفلاین</p>
+        </div>
+      </div>
+      <button id="notifBtn" class="notif-btn" type="button">فعال‌سازی اعلان</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="daysBar" class="days-bar" aria-label="روزهای هفته"></div>
+
+    <section class="card">
+      <h2 class="card-title">
+        <span>افزودن برنامه جدید برای <span id="selectedDayLabel">شنبه</span></span>
+      </h2>
+      <form id="taskForm" class="form-grid">
+        <div class="full">
+          <label for="taskTitle">عنوان برنامه یا کار</label>
+          <input id="taskTitle" type="text" placeholder="مثلاً: مطالعه زبان یا خرید هفتگی" required />
+        </div>
+        <div>
+          <label for="taskDay">روز هفته</label>
+          <select id="taskDay"></select>
+        </div>
+        <div>
+          <label for="taskTime">ساعت یادآوری</label>
+          <input id="taskTime" type="time" value="09:00" required />
+        </div>
+        <div class="full">
+          <button class="btn-primary" type="submit">+ ثبت در برنامه پلنوا</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">
+        <span>برنامه‌های <span id="listDayLabel">شنبه</span></span>
+        <span id="taskCountText" style="font-size:12.5px;color:var(--muted);font-weight:600;">۰ مورد</span>
+      </h2>
+      <div id="taskList" class="task-list"></div>
+      <div class="helper-note">
+        برنامه‌ها به‌صورت خودکار و آفلاین در حافظه همین مرورگر/اپ روی گوشی شما ذخیره می‌شوند. برای دریافت یادآور دقیق در ساعت مقرر، «فعال‌سازی اعلان» را بزنید و صفحه/اپ را باز یا در پس‌زمینه نگه دارید.
+      </div>
+    </section>
+  </main>
+
+  <div id="alarmModal" class="alarm-banner" role="dialog" aria-modal="true">
+    <div class="alarm-box">
+      <h2>⏰ یادآور پلنوا</h2>
+      <p id="alarmText"></p>
+      <button id="dismissAlarmBtn" class="btn-primary" type="button">متوجه شدم</button>
+    </div>
+  </div>
+
+  <script>
+    const DAYS = [
+      { id: "sat", name: "شنبه", jsDay: 6 },
+      { id: "sun", name: "یکشنبه", jsDay: 0 },
+      { id: "mon", name: "دوشنبه", jsDay: 1 },
+      { id: "tue", name: "سه‌شنبه", jsDay: 2 },
+      { id: "wed", name: "چهارشنبه", jsDay: 3 },
+      { id: "thu", name: "پنجشنبه", jsDay: 4 },
+      { id: "fri", name: "جمعه", jsDay: 5 }
+    ];
+
+    const STORAGE_KEY = "planova_weekly_tasks_v1";
+    const FIRED_KEY = "planova_fired_alarms_v1";
+
+    let tasks = loadTasks();
+    let activeDay = getTodayId();
+
+    const daysBar = document.getElementById("daysBar");
+    const taskDaySelect = document.getElementById("taskDay");
+    const selectedDayLabel = document.getElementById("selectedDayLabel");
+    const listDayLabel = document.getElementById("listDayLabel");
+    const taskForm = document.getElementById("taskForm");
+    const taskTitleInput = document.getElementById("taskTitle");
+    const taskTimeInput = document.getElementById("taskTime");
+    const taskListEl = document.getElementById("taskList");
+    const taskCountText = document.getElementById("taskCountText");
+    const notifBtn = document.getElementById("notifBtn");
+    const alarmModal = document.getElementById("alarmModal");
+    const alarmText = document.getElementById("alarmText");
+    const dismissAlarmBtn = document.getElementById("dismissAlarmBtn");
+
+    function getTodayId() {
+      const todayJs = new Date().getDay();
+      const found = DAYS.find(d => d.jsDay === todayJs);
+      return found ? found.id : "sat";
+    }
+
+    function loadTasks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveTasks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      } catch (e) {}
+    }
+
+    function getDayName(id) {
+      const d = DAYS.find(item => item.id === id);
+      return d ? d.name : "شنبه";
+    }
+
+    function initDaySelectors() {
+      taskDaySelect.innerHTML = DAYS.map(
+        d => `<option value="${d.id}" ${d.id === activeDay ? "selected" : ""}>${d.name}</option>`
+      ).join("");
+    }
+
+    function renderDaysBar() {
+      daysBar.innerHTML = DAYS.map(d => {
+        const count = tasks.filter(t => t.day === d.id).length;
+        const isActive = d.id === activeDay;
+        return `
+          <button type="button" class="day-chip ${isActive ? "active" : ""}" data-day="${d.id}">
+            <span>${d.name}</span>
+            <span class="badge">${count}</span>
+          </button>
+        `;
+      }).join("");
+
+      daysBar.querySelectorAll(".day-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeDay = btn.dataset.day;
+          taskDaySelect.value = activeDay;
+          render();
+        });
+      });
+    }
+
+    function renderTasks() {
+      const dayName = getDayName(activeDay);
+      selectedDayLabel.textContent = dayName;
+      listDayLabel.textContent = dayName;
+
+      const dayTasks = tasks
+        .filter(t => t.day === activeDay)
+        .sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+
+      taskCountText.textContent = `${dayTasks.length} مورد`;
+
+      if (dayTasks.length === 0) {
+        taskListEl.innerHTML = `<div class="empty-state">هنوز برنامه‌ای برای ${dayName} ثبت نشده است.</div>`;
+        return;
+      }
+
+      taskListEl.innerHTML = dayTasks.map(task => `
+        <div class="task-item ${task.done ? "done" : ""}" data-id="${task.id}">
+          <div class="task-main">
+            <input type="checkbox" class="task-check" ${task.done ? "checked" : ""} aria-label="انجام شد" />
+            <div class="task-texts">
+              <div class="task-title">${escapeHtml(task.title)}</div>
+              <div class="task-meta">
+                <span class="pill">${dayName}</span>
+                <span class="pill alarm">⏰ ${task.time || "--:--"}</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn-del">حذف</button>
+        </div>
+      `).join("");
+
+      taskListEl.querySelectorAll(".task-item").forEach(item => {
+        const id = item.dataset.id;
+        const checkbox = item.querySelector(".task-check");
+        const delBtn = item.querySelector(".btn-del");
+
+        checkbox.addEventListener("change", () => {
+          tasks = tasks.map(t => (t.id === id ? { ...t, done: checkbox.checked } : t));
+          saveTasks();
+          renderTasks();
+        });
+
+        delBtn.addEventListener("click", () => {
+          tasks = tasks.filter(t => t.id !== id);
+          saveTasks();
+          render();
+        });
+      });
+    }
+
+    function render() {
+      renderDaysBar();
+      renderTasks();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    taskForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const title = taskTitleInput.value.trim();
+      const day = taskDaySelect.value;
+      const time = taskTimeInput.value;
+      if (!title) return;
+
+      tasks.push
