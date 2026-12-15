@@ -1,0 +1,40 @@
+name: Build Planova APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Capacitor dependencies
+        run: npm install
+
+      - name: Initialize and add Android platform
+        run: |
+          npx cap init "پلنوا" "com.planova.app" --web-dir=www
+          npx cap add android
+          npx cap sync android
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: planova-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
