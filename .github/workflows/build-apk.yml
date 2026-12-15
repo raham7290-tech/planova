@@ -25,7 +25,9 @@ jobs:
           java-version: "17"
 
       - name: Install Capacitor dependencies
-        run: npm install
+        run: |
+          npm install
+          npm install @capacitor/local-notifications
 
       - name: Initialize and add Android platform
         run: |
@@ -46,7 +48,3 @@ jobs:
         with:
           name: planova-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-- name: Install Capacitor dependencies
-        run: |
-          npm install
-          npm install @capacitor/local-notifications
